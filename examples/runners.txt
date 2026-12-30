@@ -1,0 +1,10 @@
+﻿world day field
+video 2s
+r1: man at=-3,0 top=sleeveless:red legs=shorts:navy
+r2: man at=-3.4,1.4 top=sleeveless:blue legs=shorts:white
+r3: woman at=-3.2,2.8 top=sleeveless:yellow legs=shorts:black hair=ponytail
+@0-3 r1 run to=9,0
+@0-3 r2 run to=8.6,1.4
+@0-3 r3 run to=8.4,2.8
+cam full side=25 follow
+

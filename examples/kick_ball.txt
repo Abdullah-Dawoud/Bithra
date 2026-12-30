@@ -1,0 +1,12 @@
+world afternoon park
+video 3s 1920x1080 24fps
+look cinema
+def foot: ball 0,.11,0 .11 white/leather
+p: man at=-2,0 top=tshirt:red legs=shorts:white face=right
+b: foot loose at=-.2,0
+def wall: box 0,1,0 .25,2,4 #a8593c/brick
+w: wall at=5,0
+@0-.9 p run to=-.7,0
+@.9 p kick
+@1.1 b throw to=4.6,0 arc=.6
+cam wide side=15 on=p

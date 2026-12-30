@@ -1,0 +1,8 @@
+﻿world day street
+video 2s
+b: bicycle at=-3,2 face=90 color=red
+m: man on=b ride top=tshirt:yellow legs=shorts:navy
+def bicycle: part w1 0,.34,.52 { loop 0,0,0 .33,.016 x black/rubber ring 10x{ cyl 0,0,0 0,.32,0 .0015 #ccc/metal } } part w2 0,.34,-.52 { loop 0,0,0 .33,.016 x black/rubber ring 10x{ cyl 0,0,0 0,.32,0 .0015 #ccc/metal } } tube 0,.34,.52,.014 0,.72,.4,.016 0,.92,.34,.014 @/paint tube 0,.8,.37,.018 0,.32,-.06,.02 @/paint tube 0,.76,.36,.016 0,.78,-.2,.016 @/paint tube 0,.32,-.06,.018 0,.88,-.24,.015 @/paint tube 0,.78,-.2,.01 0,.34,-.52,.01 0,.32,-.06,.01 @/paint cushion 0,.94,-.26 .14,.05,.26 black tube -.26,.98,.24,.013 -.2,1,.36,.013 .2,1,.36,.013 .26,.98,.24,.013 black/rubber loop .02,.32,-.06 .09,.008 x silver/metal
+@0-2 b drive to=3,2
+cam full side=15 follow
+

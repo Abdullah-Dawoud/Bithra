@@ -1,0 +1,10 @@
+﻿// test only: write what the engine is about to photograph, so that another renderer can photograph the same thing
+function dumpScene(S, C) {
+  const buf = [], one = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; let nT = 0; const parts = [];
+  const its = [...S.items]; if (S.terrain) its.push({ mesh: S.terrain, inst: [0, 0, 0, 1, 1, 0, 0, 0] });
+  for (const it of its) { const m = it.mesh; if (!m || !m.ix || it.vap !== undefined) continue; const f = m.f, u = new Uint32Array(f.buffer, f.byteOffset, f.length), T = it.tl || one, B = [T[0], T[4], T[8], T[12], T[1], T[5], T[9], T[13], T[2], T[6], T[10], T[14]], n = it.inst.length / 8, nt = m.ix.length / 3 | 0; if (nt * n > 4e6) continue;
+    for (let i = 0; i < n; i++) { const o = i * 8, q = it.inst, k = q[o + 3], c = q[o + 4], s = q[o + 5], M = []; for (let e = 0; e < 4; e++) { M[e] = (c * B[e] + s * B[8 + e]) * k; M[4 + e] = B[4 + e] * k; M[8 + e] = (-s * B[e] + c * B[8 + e]) * k; } M[3] += q[o]; M[7] += q[o + 1]; M[11] += q[o + 2];
+      const R = new Float32Array(nt * 24), RU = new Uint32Array(R.buffer); for (let t = 0; t < nt; t++) for (let v = 0; v < 3; v++) { const a = m.ix[t * 3 + v] * 6, x = f[a], y = f[a + 1], z = f[a + 2], w = u[a + 3], nx = (w << 24 >> 24) / 127, ny = (w << 16 >> 24) / 127, nz = (w << 8 >> 24) / 127, p = t * 24 + v * 8; for (let r = 0; r < 3; r++) { R[p + r] = M[r * 4] * x + M[r * 4 + 1] * y + M[r * 4 + 2] * z + M[r * 4 + 3]; R[p + 3 + r] = (M[r * 4] * nx + M[r * 4 + 1] * ny + M[r * 4 + 2] * nz) / k; } RU[p + 6] = u[a + 4]; RU[p + 7] = u[a + 5]; } buf.push(R); parts.push({ id: it.id || '', n: nt }); nT += nt; } }
+  const sk = S.sky || {}, h = JSON.stringify({ nT, parts, cam: { eye: C.eye, fwd: C.fwd, fov: C.fov, shift: C.shift || 0, lens: C.lens, focus: C.focus }, sun: sk.sun, sunC: sk.sunC, soft: sk.soft, avg: sk.avg, pane: S.pane, lights: S.lights, studio: S.studio }), H = new TextEncoder().encode(h.padEnd(Math.ceil(h.length / 4) * 4 + 8));
+  return new Blob([new Uint32Array([H.length]), H, ...buf]);
+}

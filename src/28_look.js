@@ -1,0 +1,64 @@
+// ───────────── the look: which camera was there, or which hand drew it ─────────────
+// lens: [bend, colour fringe, red glow round lamps, shadow lift]  chip: [noise, colour noise, sharpening, softness]  tone: [fade, teal/orange, corner dark, black+white]
+const FILMS = { n: 0 }; // every film has its own number, so nothing measured for one is ever used for the next
+const LOOKS = {
+  real: { lens: [0, .0004, .08, .24], chip: [.3, .2, .85, 0], tone: [0, 0, .5, 0], sat: 1, con: 1 },
+  cinema: { lens: [0, .0006, .2, .16], chip: [.4, .15, .5, .1], tone: [.018, .16, 1.2, 0], sat: .9, con: 1.04, dof: 1.5 },
+  phone: { lens: [.004, .0003, .02, .5], chip: [.75, .7, .95, 0], tone: [0, 0, .45, 0], sat: 1.06, con: .93, dof: .1, shake: .5, fps: 30, ev: 1.18, shut: .24 },
+  documentary: { lens: [0, .0006, .06, .2], chip: [.8, .4, .4, .2], tone: [.015, .02, .7, 0], sat: .88, con: .95, dof: 1.1, shake: .4 },
+  film: { lens: [0, .0008, .6, .06], chip: [1.5, .3, .05, .9], tone: [.045, .1, 1.1, 0], warm: .12, sat: .86, con: 1.02, dof: 1.2, shake: .12 },
+  drone: { lens: [.003, .0003, .03, .35], chip: [.35, .3, .7, 0], tone: [0, .05, .6, 0], sat: .84, con: .97, dof: 0, shake: .06, ev: .86, shut: .2 },
+  dashcam: { lens: [.075, .0016, .05, .3], chip: [1.1, 1.2, 1.1, 1.3], tone: [.03, 0, .7, 0], sat: .82, con: .93, dof: 0, ev: 1.25, fps: 30, mode: 12, ov: 'dash', low: .55 },
+  cctv: { lens: [.09, .0018, .02, .2], chip: [1.7, .5, 1, 1.8], tone: [.05, 0, 1, .55], sat: .5, con: .92, dof: 0, ev: 1.2, fps: 12, mode: 12, ov: 'cctv', low: .45 },
+  bodycam: { lens: [.15, .002, .03, .35], chip: [1.2, 1, 1.2, 1], tone: [.02, 0, 1.3, 0], sat: .85, con: .95, dof: 0, shake: 1, fps: 30, ev: 1.15, mode: 12, ov: 'body', low: .6 },
+  news: { lens: [0, .0004, .03, .3], chip: [.6, .4, .9, .2], tone: [0, 0, .5, 0], sat: 1, con: .97, dof: .5, shake: .15, fps: 25, shut: .28 },
+  vhs: { lens: [.01, .002, .1, .1], chip: [1.6, 1.8, .6, 2], tone: [.07, 0, .8, 0], sat: 1.1, con: .9, dof: .3, shake: .3, mode: 9, ov: 'vhs', low: .4 },
+  oldfilm: { lens: [.01, .001, .2, 0], chip: [2.4, 0, .2, 1.6], tone: [.06, 0, 2.2, 1], warm: .25, sat: .2, con: 1.1, dof: .8, shake: .1, fps: 16, mode: 10 },
+  noir: { pn: .35, ev: 1.75, lens: [0, 0, .3, 0], chip: [1.1, 0, .3, .5], tone: [0, 0, 1.6, 1], sat: 0, con: 1.22, dof: 1.2 },
+  scifi: { pn: .7, lens: [0, .0016, .5, 0], chip: [.4, .2, .3, .2], tone: [.01, .4, 1.3, 0], warm: -.18, sat: .95, con: 1.06, dof: 1.3 },
+  product: { real: .45, lens: [0, 0, .04, .2], chip: [.06, .04, .65, 0], tone: [0, 0, .3, 0], sat: .98, con: 1, dof: .8 },
+  clean: { lens: [0, 0, 0, 0], chip: [.15, .1, .38, 0], tone: [0, 0, 1, 0], real: .15 },
+  thermal: { mode: 7, chip: [.6, 0, .2, 1.4], tone: [0, 0, 0, 0], dof: 0 }, nightvision: { mode: 8, lens: [.04, 0, .3, .5], chip: [2.4, 0, .4, 1], tone: [0, 0, 2.2, 1], sat: 0, dof: 0, ev: 3.6 },
+  cartoon: { mode: 1, real: 0, chip: [0, 0, 0, 0], tone: [0, 0, 0, 0], sat: 1.25, con: .9, dof: 0, ev: 1.25 }, anime: { mode: 1, real: 0, chip: [0, 0, 0, 0], tone: [0, .1, 0, 0], sat: 1.2, con: .92, dof: .25, ev: 1.25, fps: 12, soft: 1 },
+  comic: { mode: 2, real: 0, chip: [0, 0, 0, 0], tone: [0, 0, 0, 0], sat: 1.3, con: 1, dof: 0, ev: 1.3 }, sketch: { mode: 3, real: 0, chip: [0, 0, 0, 0], tone: [0, 0, 0, 1], dof: 0, ev: 1.2 },
+  paint: { mode: 4, real: .5, chip: [0, 0, 0, 0], tone: [0, .05, .4, 0], sat: 1.15, dof: .3, ev: 1.1 }, pixel: { mode: 5, real: .2, chip: [0, 0, 0, 0], tone: [0, 0, 0, 0], sat: 1.25, dof: 0, ev: 1.15 },
+  blueprint: { mode: 6, real: 0, chip: [0, 0, 0, 0], tone: [0, 0, 0, 0], dof: 0 }, hologram: { mode: 11, real: 0, chip: [0, 0, 0, 0], tone: [0, 0, 0, 0], dof: 0 }, clay: { clay: 1, real: .5, lens: [0, .0004, 0, .1], chip: [.2, 0, .2, 0], tone: [0, 0, .6, 0], sat: .9, dof: 1 }
+};
+const LOOKA = { photo: 'real', wildlife: 'documentary', nature: 'documentary', macro: 'product', electronics: 'product', realistic: 'real', photoreal: 'real', film35: 'film', '35mm': 'film', movie: 'cinema', cinematic: 'cinema', mobile: 'phone', iphone: 'phone', handheld: 'documentary', security: 'cctv', surveillance: 'cctv', infrared: 'thermal', night: 'nightvision', toon: 'cartoon', drawing: 'sketch', pencil: 'sketch', painting: 'paint', watercolor: 'paint', oil: 'paint', '8bit': 'pixel', retro: 'vhs', technical: 'product', bw: 'noir', 'sci-fi': 'scifi' };
+const GL_CAM = `
+uniform vec4 uC1,uC2,uC3;uniform float uSeed;uniform sampler2D tL;
+vec2 ln(vec2 u,float k){vec2 q=u*2.-1.;return q*(1.+k*dot(q,q))/(1.+k*2.)*.5+.5;}
+float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+float gn(vec2 p,float s){p+=vec2(s*37.17,s*11.93);return (h(p)+h(p+17.3)+h(p+41.9)-1.5)*.75+(vn(p*.55+9.)+vn(p*.55+77.)-1.)*.75;}
+vec3 raw(vec2 u){return vec3(textureLod(tA,ln(u,uC1.x+uC1.y),0.).r,textureLod(tA,ln(u,uC1.x),0.).g,textureLod(tA,ln(u,uC1.x-uC1.y),0.).b);}
+`;
+const FS_STYLE = `#version 300 es
+precision highp float;uniform sampler2D tA,tV,tC;uniform float uMode,uT,uLow;uniform vec2 uPx;in vec2 vU;out vec4 o;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+vec3 on(vec2 e){e=e*2.-1.;vec3 n=vec3(e,1.-abs(e.x)-abs(e.y));float t=max(-n.z,0.);n.x+=n.x>=0.?-t:t;n.y+=n.y>=0.?-t:t;return normalize(n);}
+vec3 C(vec2 u){return textureLod(tA,u,0.).rgb;}float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
+float D(vec2 u){float d=textureLod(tC,u,0.).a;return d>9000.||d<=0.?9000.:d;}
+float edge(vec2 u,float r){vec2 p=uPx*r;float d=D(u),a=D(u+vec2(p.x,0.)),b=D(u-vec2(p.x,0.)),c=D(u+vec2(0.,p.y)),e=D(u-vec2(0.,p.y));/* 1/depth runs straight over a flat thing, so ground and walls never draw lines */float k=smoothstep(.03,.1,max(abs(1./a+1./b-2./d),abs(1./c+1./e-2./d))*d);vec3 n=on(textureLod(tV,u,0.).zw),n1=on(textureLod(tV,u+p,0.).zw),n2=on(textureLod(tV,u+vec2(p.x,-p.y),0.).zw);float g=d<9000.?smoothstep(.25,.75,(1.-dot(n,n1))+(1.-dot(n,n2))):0.;vec3 q=C(u);float w=smoothstep(.16,.4,length(q-C(u+p))+length(q-C(u-p)));return max(max(k,g*.9),w*.6);}
+float ink(vec2 u,float r){float e=edge(u,r);/* a thing only a few points wide gets no outline */if(e>.02){vec2 q=uPx*r*6.;float m=1e9;for(int i=0;i<9;i++)m=min(m,D(u+vec2(i%3-1,i/3-1)*uPx*r));float t=0.;for(int i=0;i<8;i++){float a=float(i)*.785;t+=step(m*1.03,D(u+vec2(cos(a),sin(a))*q));}e*=1.-smoothstep(6.5,7.5,t);}if(e<.02)return e;float s=0.;vec2 p=uPx*r*7.;for(int i=0;i<8;i++){float a=float(i)*.785+.3;s+=edge(u+vec2(cos(a),sin(a))*p*(i%2==0?1.:.55),r);}return e*(1.-.97*smoothstep(.2,.5,s/8.));}
+vec3 kuwa(vec2 u,float r){vec3 bm=vec3(0.);float bv=1e9;for(int s=0;s<4;s++){vec2 d=vec2(s&1,s>>1)*2.-1.;vec3 m=vec3(0.),q=vec3(0.);for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec3 c=C(u+d*vec2(i,j)*uPx*r/3.);m+=c;q+=c*c;}m/=16.;q=abs(q/16.-m*m);float v=q.r+q.g+q.b;if(v<bv){bv=v;bm=m;}}return bm;}
+vec3 hsv(vec3 c,float s){float l=L(c);return mix(vec3(l),c,s);}
+void main(){vec2 u=vU,px=1./uPx;float S=px.y/720.;vec3 c=C(u);int m=int(uMode+.5);
+ if(m==1){/* flat paint: a few clean steps of light with soft rims, the hue stays; then one even pen line */c=kuwa(u,4.*S)*.5+(kuwa(u+uPx*S,4.*S)+kuwa(u-uPx*S,4.*S))*.25;float l=max(L(c),.001),w=max(fwidth(l)*1.2,.012),q=.1+.17*smoothstep(.13-w,.13+w,l)+.24*smoothstep(.32-w,.32+w,l)+.24*smoothstep(.56-w,.56+w,l)+.17*smoothstep(.82-w,.82+w,l);q=mix(q,l,.4);c=hsv(c*min(q/l,2.),1.12);float k=0.;for(int i=0;i<4;i++)k+=ink(u+(vec2(i&1,i>>1)-.5)*uPx*.8,1.1*S)*.25;c=mix(c,vec3(.09,.06,.1),k*.9);}
+ else if(m==2){c=kuwa(u,4.*S);float l=max(L(c),.001),q=floor(l*4.+.5)/4.;c=hsv(c*mix(1.,q/l,.8),1.3);vec2 g=mat2(.707,-.707,.707,.707)*gl_FragCoord.xy/(6.*S);float d=length(fract(g)-.5);c=mix(c,c*.55,step(d,.62*sqrt(clamp(.62-l,0.,1.))));c=mix(c,vec3(.03),smoothstep(.2,.5,ink(u,1.7*S)));}
+ else if(m==3){float l=pow(L(kuwa(u,3.*S)),.8);vec2 p=gl_FragCoord.xy/S;float t=floor(uT*8.);p+=vec2(vn(p*.03+t),vn(p*.03+9.+t))*3.;float a=sin((p.x+p.y)*.9+vn(p*.05)*4.),b=sin((p.x-p.y)*.8+vn(p*.05+5.)*4.),k=1.;k-=smoothstep(.1,.9,a)*smoothstep(.72,.3,l)*.55;k-=smoothstep(.1,.9,b)*smoothstep(.42,.1,l)*.55;k-=smoothstep(.3,-.05,l)*.4;k*=1.-ink(u+(vec2(vn(p*.02+t),vn(p*.02+3.+t))-.5)*uPx*3.*S,1.3*S)*.85*1.;k=mix(k,1.,.25*vn(p*.7));c=mix(vec3(.16,.16,.18),vec3(.965,.95,.915),clamp(k,0.,1.))*(.97+.05*vn(p*.4));}
+ else if(m==4){vec2 w=vec2(vn(u*vec2(90.,50.)),vn(u*vec2(90.,50.)+7.))-.5;c=kuwa(u+w*uPx*7.*S,11.*S);vec2 p=gl_FragCoord.xy/S;c*=.93+.13*vn(p*vec2(.5,.12)+w*9.);c=mix(c,hsv(c,1.3),.6);float g=L(C(u+uPx*2.))-L(C(u-uPx*2.));c+=g*.12;c*=.97+.05*h(floor(p*.6));}
+ else if(m==5){vec2 n=vec2(floor(px.x/(4.*S)),floor(px.y/(4.*S)));vec2 v=(floor(u*n)+.5)/n;c=(C(v)*2.+C(v+uPx*S)+C(v-uPx*S))*.25;vec2 b=mod(floor(u*n),4.);float M=mod(b.x*2.+b.y*3.+mod(b.x*b.y,2.)*4.,16.)/16.-.5;c=floor(c*7.+M*.8+.5)/7.;}
+ else if(m==6){float e=edge(u,1.*S);vec2 g=abs(fract(gl_FragCoord.xy/(24.*S))-.5),G=abs(fract(gl_FragCoord.xy/(120.*S))-.5);c=vec3(.035,.13,.33)*(1.-.35*length(u-.5));c+=vec3(.12,.2,.3)*(step(.475,max(g.x,g.y))*.35+step(.494,max(G.x,G.y))*.7);c=mix(c,c+L(C(u))*vec3(.06,.1,.14),1.);c=mix(c,vec3(.9,.96,1.),e);}
+ else if(m==7){float l=pow(L(c),.8);c=clamp(vec3(smoothstep(.25,.62,l),smoothstep(.5,.95,l),smoothstep(0.,.28,l)*(1.-smoothstep(.38,.62,l))+smoothstep(.88,1.,l)),0.,1.);}
+ else if(m==8){float l=L(c);c=vec3(.18,1.,.32)*pow(l,.85)*(.92+.08*sin(gl_FragCoord.y*2.2/S));}
+ else if(m==9){float y=gl_FragCoord.y/S,j=(vn(vec2(y*.5,uT*40.))-.5)*1.6+(vn(vec2(y*.02,uT*6.))-.5)*2.+step(u.y,.035)*(h(vec2(floor(y*.5),uT))-.3)*40.;vec2 k=u+vec2(j*uPx.x*S,0.);float l=0.;vec3 q=vec3(0.);for(int i=0;i<9;i++){q+=C(k-vec2(float(i)*2.2*S*uPx.x,0.));}q/=9.;l=L(C(k))*.65+L(C(k-vec2(1.5*S*uPx.x,0.)))*.35;c=l+(q-L(q))*1.15;c*=.94+.06*sin(y*3.14159);c+=step(.9985,h(vec2(floor(u.x*90.),floor(y)+uT*61.)))*.5;}
+ else if(m==10){float t=floor(uT*16.);vec2 p=gl_FragCoord.xy/S;c*=.9+.16*h(vec2(t,3.));for(int i=0;i<3;i++){float x=h(vec2(t*.13+float(i),floor(t/5.)));float w=smoothstep(1.2,0.,abs(p.x-x*px.x/S+vn(vec2(p.y*.01,t))*4.));c+=w*(h(vec2(t,float(i)))-.55)*.5;}float d=vn(p*.05+t*7.);c=mix(c,vec3(.05),smoothstep(.965,.985,d)*vn(p*.6+t));c*=vec3(1.08,.99,.8);}
+ else if(m==11){float e=edge(u,1.*S),d=D(u);vec3 n=on(textureLod(tV,u,0.).zw);float b=d<9000.?1.:0.;c=vec3(.0,.03,.06)+vec3(.12,.75,1.)*(b*(L(c)*.55+.1)+e*1.1)*(.78+.22*sin(gl_FragCoord.y/S*1.6+uT*9.))*(.93+.07*h(vec2(floor(uT*24.),2.)));}
+ else if(m==12){vec2 n=px*uLow,v=(floor(u*n)+.5)/n;vec2 f=(u*n-.5)-floor(u*n-.5),b=(floor(u*n-.5)+.5)/n;vec3 s=mix(mix(C(b),C(b+vec2(1./n.x,0.)),f.x),mix(C(b+vec2(0.,1./n.y)),C(b+1./n),f.x),f.y);vec2 B=floor(u*n/8.);vec3 a=(C((B*8.+2.)/n)+C((B*8.+vec2(6.,2.))/n)+C((B*8.+vec2(2.,6.))/n)+C((B*8.+6.)/n))*.25;float q=.16*(1.-smoothstep(.02,.12,abs(L(s)-L(a))));c=mix(s,L(s)+(a-L(a)),.35);c=mix(c,a,q);c=floor(c*56.+h(floor(u*n)+uT)*.8)/56.;}
+ o=vec4(clamp(c,0.,1.),1.);}`;
+const drift = (t, p) => { const R = x => { const s = Math.sin(x * 127.1 + p * 311.7) * 43758.5453; return s - Math.floor(s); }, N = x => { const i = Math.floor(x), f = x - i, u = f * f * f * (f * (f * 6 - 15) + 10); return (R(i) + (R(i + 1) - R(i)) * u) * 2 - 1; }; return N(t * .55) * .62 + N(t * 1.4 + 31) * .3 + N(t * 3.3 + 67) * .11 + N(t * 8.5 + 97) * .028; }; // how a hand really wanders: slow and wide, quick and small
+function overlay(x, S, t, W, H) { // what the machine writes over its own picture
+  const L = S.look, k = L && L.ov, txt = S.lookO && S.lookO.text; if (!k && !txt) return false; const D = new Date(S.lookO && S.lookO.date ? S.lookO.date : S.born || (S.born = Date.now())); D.setSeconds(D.getSeconds() + Math.floor(t)); const p = (n, l = 2) => String(n).padStart(l, '0'), ds = `${D.getFullYear()}-${p(D.getMonth() + 1)}-${p(D.getDate())}`, ts = `${p(D.getHours())}:${p(D.getMinutes())}:${p(D.getSeconds())}`, f = Math.round(H * .034), m = H * .035; x.save(); x.font = `600 ${f}px Consolas,"Courier New",monospace`; x.textBaseline = 'top'; x.fillStyle = 'rgba(255,255,255,.93)'; x.shadowColor = 'rgba(0,0,0,.9)'; x.shadowBlur = f * .18; const at = (s, X, Y, al = 'left') => { x.textAlign = al; x.fillText(s, X, Y); };
+  if (k === 'cctv') { at(txt || 'CAM 04', m, m); at(`${ds} ${ts}`, W - m, m, 'right'); } else if (k === 'dash') { at(`${ds}  ${ts}${txt ? '  ' + txt : ''}`, m, H - m - f); } else if (k === 'body') { at(`${ds}T${ts}Z`, W - m, m, 'right'); at(txt || 'BODY 3 X6031', W - m, m + f * 1.25, 'right'); } else if (k === 'vhs') { x.font = `700 ${Math.round(f * 1.5)}px Consolas,monospace`; at(txt || 'PLAY \u25b6', m * 1.4, m * 1.4); at(`SP 0:00:${p(Math.floor(t) % 60)}`, m * 1.4, H - m * 1.4 - f * 1.5); } else if (txt) at(txt, m, H - m - f); x.restore(); return true;
+}

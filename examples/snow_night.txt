@@ -1,0 +1,6 @@
+﻿world night snow village
+video 2s
+a: man at=0,0 top=coat:brown hat=beanie:red walk
+@0-2 a walk to=1.5,.6
+cam full side=-20 follow
+

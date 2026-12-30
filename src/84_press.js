@@ -1,0 +1,9 @@
+﻿// ── the press: a second small browser window whose only work is to pack the film with the video chip of the card. The painting window runs on Vulkan and cannot reach that chip; its own packer is locked to a coarse setting that leaves blocks and stains on walls, skies and skin ──
+const QP = o => o.qp || (o.hq && o.fast > 2 ? 12 : o.hq ? 14 : o.q !== undefined && o.q < .4 ? 20 : 16);
+async function pressOf(W, H, fps, qp) {
+  try { const r = await fetch('/e/open', { method: 'POST', body: JSON.stringify({ W, H, fps, qp }) }); if (!r.ok || !(await r.json()).ok) return null; } catch { return null; }
+  let out = 0, bad = null, n = 0, chain = Promise.resolve(); return {
+    far: 1, get encodeQueueSize() { return out; }, encode(vf, o) { const c = vf.clone(), f = /^(RGB|BGR)/.test(c.format || '') ? {} : { format: 'RGBA' }, b = /^BGR/.test(c.format || '') ? 1 : 0, i = n++; out++; const buf = new Uint8Array(c.allocationSize(f)), got = c.copyTo(buf, f); chain = chain.then(() => got).then(() => { c.close(); return fetch(`/e/frame?k=${o && o.keyFrame ? 1 : 0}&b=${b}&n=${i}`, { method: 'POST', body: buf }); }).then(r => { if (!r.ok) throw new Error('the film packer stopped'); }).catch(e => { bad = bad || e; }).finally(() => { out--; }); if (bad) throw bad; },
+    async flush() { await chain; if (bad) throw bad; const r = await fetch('/e/end', { method: 'POST' }); if (!r.ok) throw new Error('the film packer stopped'); const d = new DataView(await r.arrayBuffer()), L = d.getUint32(0), j = JSON.parse(new TextDecoder().decode(new Uint8Array(d.buffer, 4, L))); if (j.err) throw new Error('the film packer: ' + j.err); let p = 4 + L; const take = k => { const a = new Uint8Array(d.buffer, p, k); p += k; return a; }; this.avcc = take(j.a); this.avcc.lim = 1; this.chunks = j.n.map((k, i) => ({ d: take(k), key: !!j.k[i], t: j.t[i] })); }, close() { }
+  };
+}

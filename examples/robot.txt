@@ -1,0 +1,6 @@
+﻿world day studio bg=#39424a
+video 2s
+r: bot at=0,0 color=#d8dade
+def bot: flesh .02 @/paint { limb 0,.9,0,.16 0,1.35,0,.2 part head 0,1.6,0 swing=0,20,0 rate=.5 { ball 0,.12,0 .14,.13,.14 @/paint box 0,.13,.11 .18,.07,.05 black/gloss ball .05,.13,.135 .018 cyan/glow ball -.05,.13,.135 .018 cyan/glow } mirror{ part arm .26,1.4,0 step=-28 { limb 0,0,0,.07 .02,-.3,0,.055 part fore .02,-.3,0 rot=-25,0,0 { limb 0,0,0,.055 0,-.28,0,.045 } } part leg .1,.88,0 step=30 { limb 0,0,0,.09 0,-.42,0,.07 part shin 0,-.42,0 fold=45 { limb 0,0,0,.07 0,-.4,0,.055 lump 0,-.44,.05,.07,.04,.13 } } } }
+@0-2 r walk to=0,1.6
+cam medium side=35

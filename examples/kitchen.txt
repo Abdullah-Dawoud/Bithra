@@ -1,0 +1,12 @@
+﻿world morning room window=left
+video 2s
+t: table at=0,0
+c: mug on=t
+m: woman at=.1,-.75 top=apron:white hair=bun
+fluid coffee in=c level=.8
+st: steam on=c
+def table: box 0,.74,0 1.6,.05,.8 oak/wood mirror{ box .7,.36,.3 .06,.72,.06 brown/wood box .7,.36,-.3 .06,.72,.06 brown/wood }
+def mug: lathe 0,0,0 .001,0 .032,0 .038,.004 .04,.05 .04,.09 .036,.09 .035,.05 .033,.008 .001,.008 white/ceramic
+@0.2 m take c
+@1.2 m sip
+cam medium

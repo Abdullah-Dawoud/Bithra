@@ -1,0 +1,11 @@
+﻿world day studio bg=#5a6a70
+video 2.8s
+g: glass at=0,0,0
+def glass: lathe 0,0,0 0,0 .032,0 .036,.12 .0335,.12 .030,.008 0,.008 white/glass
+j: jug at=.12,.15,0
+def jug: lathe 0,0,0 0,0 .05,0 .06,.02 .062,.09 .045,.15 .05,.17 .046,.17 .041,.15 .058,.09 .056,.02 0,.008 white/ceramic
+fluid juice in=jug level=.8
+@0-.8 jug tip to=80
+cam close on=g fov=30 fill=.62
+
+

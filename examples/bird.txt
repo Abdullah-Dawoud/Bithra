@@ -1,0 +1,6 @@
+﻿world morning forest
+video 2s
+b: eagle at=-3,3,0 color=#5a3d22
+def eagle: flesh .03 @/fur { limb 0,0,-.25,.06 0,.02,0,.11 0,.04,.22,.08 ball 0,.08,.34 .07 white/fur cyl 0,.07,.4 0,.04,.48 .02,.002 yellow mirror{ part wing .06,.05,.08 swing=0,0,40 rate=2.2 { plate .012 0,0,.1 .5,.05,.12 .95,.02,-.05 .9,0,-.18 .45,.02,-.2 0,0,-.16 #3a2614/fur } } plate .01 -.08,.0,-.25 .08,0,-.25 .13,0,-.5 -.13,0,-.5 white/fur }
+@0-2 b fly to=3,2.6,1
+cam medium follow

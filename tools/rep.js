@@ -1,0 +1,1 @@
+const fs=require('fs');module.exports=(p,L)=>{let s=fs.readFileSync(p,'utf8');for(const [a,b,n=1] of L){const k=s.split(a).length-1;if(k!==n)console.log('!!',p,k,a.slice(0,90));s=s.split(a).join(b);}fs.writeFileSync(p,s);};

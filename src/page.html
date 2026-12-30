@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بذرة</title>
+<style>
+:root{--bg:#1b2622;--deep:#141d1a;--panel:#24322d;--line:#3a4b44;--ink:#eaf1e6;--mute:#a3b5aa;--shoot:#bfdc6c;--date:#d9974a;--r:10px;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI","Noto Sans Arabic","Dubai",Tahoma,sans-serif;display:flex;flex-direction:column;min-height:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:var(--r);padding:.45rem .9rem;min-height:40px;transition:background .15s,border-color .15s}
+button:hover{background:#2e3f38;border-color:#566b61}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--shoot);outline-offset:2px}
+header{display:flex;align-items:center;gap:1rem;padding:.7rem clamp(.8rem,2vw,1.6rem)}
+.mark{display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:1.35rem}
+.mark svg{width:26px;height:26px}
+.facts{margin-inline-start:auto;display:flex;gap:1.2rem;color:var(--mute);font-size:.88rem;flex-wrap:wrap}
+.facts b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:clamp(.8rem,1.6vw,1.4rem);padding:0 clamp(.8rem,2vw,1.6rem) 1.4rem;min-height:0}
+.stage{min-width:0;display:flex;flex-direction:column;gap:.8rem}
+.ask{display:flex;gap:.6rem}
+.ask input{flex:1;min-width:0;background:var(--deep);border:1px solid var(--line);border-radius:var(--r);padding:.6rem 1rem;font-size:1.12rem;min-height:52px}
+.ask input::placeholder{color:#8a9d92}
+.go{background:var(--shoot);color:#1a2410;border-color:var(--shoot);font-weight:700;padding-inline:1.6rem;min-height:52px}
+.go:hover{background:#d0ea83;border-color:#d0ea83}
+.frame{position:relative;background:var(--deep);border-radius:var(--r);overflow:hidden;display:grid;place-items:center;min-height:240px}
+#view{display:block;max-width:100%;max-height:calc(100vh - 300px);width:auto;height:auto;min-height:220px}
+.grow{position:absolute;inset-inline:0;bottom:0;height:4px;background:transparent}
+.grow i{display:block;height:100%;width:0;background:var(--shoot);transition:width .12s linear}
+.wait{position:absolute;inset-inline-start:.8rem;top:.8rem;background:#141d1ae0;border-radius:8px;padding:.25rem .75rem;font-size:.9rem}
+.wait:empty{display:none}
+.bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.bar .sp{margin-inline-start:auto}
+select{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:.4rem .7rem;min-height:40px}
+.tip{color:var(--mute);font-size:.9rem}
+.note{background:#3a2c1b;border:1px solid #6b4d28;border-radius:var(--r);padding:.55rem .9rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.note[hidden]{display:none}
+.kin{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.55rem}
+.kin button{padding:0;border:2px solid transparent;overflow:hidden;min-height:0;background:var(--deep);aspect-ratio:16/9;display:block}
+.kin button.on{border-color:var(--shoot)}
+.kin canvas{width:100%;height:100%;object-fit:cover;display:block}
+.ex{display:flex;gap:.45rem;flex-wrap:wrap}
+.ex button{font-size:.88rem;padding:.2rem .75rem;min-height:34px;color:var(--mute);border-radius:99px}
+.ex button:hover{color:var(--ink)}
+aside{display:flex;flex-direction:column;gap:1rem;min-width:0}
+.card{background:var(--panel);border-radius:var(--r);padding:.9rem 1rem}
+.card h2{margin:0 0 .6rem;font-size:1.02rem;font-weight:700}
+.sl{display:grid;grid-template-columns:5.2rem 1fr;gap:.2rem .7rem;align-items:center;font-size:.92rem}
+.sl label{color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--shoot);height:28px}
+textarea{width:100%;background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;font:13px/1.5 Consolas,monospace;direction:ltr;text-align:left;resize:vertical}
+.lib{display:flex;flex-wrap:wrap;gap:.35rem;max-height:9.6rem;overflow:auto}
+.lib button{font-size:.86rem;padding:.1rem .6rem;min-height:30px;border-radius:7px}
+.lib button.mine{border-color:var(--date);color:#f2c48d}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:620px;width:calc(100% - 2rem);padding:1.3rem 1.4rem}
+dialog::backdrop{background:#0b110fcc}
+dialog h2{margin:0 0 .5rem;font-size:1.2rem}
+dialog ol{margin:.4rem 0;padding-inline-start:1.3rem}
+dialog li{margin:.55rem 0}
+dialog .row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+dialog input{background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:.4rem .7rem;min-height:40px;width:100%}
+.err{color:#ffb39c;min-height:1.6em}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}.kin{grid-template-columns:repeat(3,minmax(0,1fr))}#view{max-height:none}.facts{font-size:.8rem;gap:.3rem .8rem;justify-content:flex-end}}
+@media(max-width:560px){.ask{flex-direction:column}.bar .sp{margin-inline-start:0}.facts span:nth-child(3){display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 25c-4.2 0-6.6-3-6.6-6.6 0-3.9 2.9-7 6.6-7s6.6 3.100 6.600 7C19.600 22 17.200 25 13 25z" fill="#d9974a"/><path d="M13 12.500v11" stroke="#7c4d1d" stroke-width="1.300" stroke-linecap="round"/><path d="M13 11.500C13 6 15.500 2 21.500 1c.3 6-2.700 9.800-8.500 10.500z" fill="#bfdc6c"/><path d="M13 11.500C12.600 7.800 10 5.300 5.800 5c.2 4 2.800 6.400 7.200 6.500z" fill="#93b648"/></svg>بذرة</div>
+  <div class="facts"><span>البرنامج كله <b id="fSize">…</b></span><span>آخر صورة <b id="fTime">…</b></span><span>توكنز <b>0</b></span></div>
+</header>
+<main>
+  <section class="stage">
+    <form class="ask" id="ask"><input id="q" aria-label="وصف الصورة" autocomplete="off" placeholder="اوصف الصورة… مثلًا: قافلة جمال قدام الأهرامات وقت الغروب"><button class="go" id="go">ازرع</button></form>
+    <div class="note" id="note" hidden><span id="noteT"></span><button id="noteB" type="button">علّم بذرة الكلمة دي</button></div>
+    <div class="frame"><canvas id="view" width="1280" height="720" role="img" aria-label="الصورة"></canvas><div class="wait" id="wait" role="status"></div><div class="grow"><i id="prog"></i></div></div>
+    <div class="bar"><button id="more">صور تانية لنفس الوصف</button><select id="ar" aria-label="شكل الصورة"><option value="1.7778">عرضي 16:9</option><option value="1">مربع</option><option value="0.8">بوست 4:5</option><option value="0.5625">طولي 9:16</option><option value="2.35">سينما</option></select><span class="sp"></span><select id="sz" aria-label="دقة الحفظ"><option value="1920">1920</option><option value="2560">2560</option><option value="3840">3840 (4K)</option></select><button id="save">احفظ الصورة</button></div>
+    <div class="kin" id="kin"></div>
+    <div class="tip" id="tip">اختار أحلى نسخة، وبذرة هتتعلم ذوقك من اختياراتك.</div>
+    <div class="ex" id="ex"></div>
+  </section>
+  <aside>
+    <div class="card"><h2>عدّل المشهد</h2><div class="sl" id="sl"></div></div>
+    <div class="card"><h2>الصورة كلها = <span id="gB">0</span> بايت</h2><textarea id="dna" rows="5" spellcheck="false" aria-label="جينوم الصورة"></textarea><div class="bar" style="margin-top:.5rem"><button id="dCopy">انسخ</button><button id="dGo">ازرع الجينوم ده</button></div></div>
+    <div class="card"><h2>المكتبة: <span id="lN">0</span> جين</h2><div class="lib" id="lib"></div><button id="teach" style="margin-top:.7rem;width:100%">علّم بذرة حاجة جديدة</button></div>
+  </aside>
+</main>
+<dialog id="dlg"><h2>علّم بذرة حاجة جديدة</h2><ol>
+<li>اكتب اسم الحاجة:<input id="tw" placeholder="مثلًا: ديناصور"></li>
+<li>انسخ الطلب ده وابعته لـ Claude (أو أي AI). هيرجعلك جين صغير.<div class="row"><button id="tc">انسخ الطلب</button></div></li>
+<li>الصق الجين هنا. بيتحفظ عندك للأبد ومش هتحتاج الـ AI تاني للحاجة دي.<textarea id="tj" rows="7" spellcheck="false" aria-label="الجين" style="margin-top:.4rem"></textarea></li></ol>
+<div class="err" id="te" role="alert"></div><div class="row"><button class="go" id="ts">احفظ الجين وجرّبه</button><button id="tx">اقفل</button></div></dialog>
+<script id="core">/*CORE*/</script>
+<script>/*UI*/</script>
+</body>
+</html>

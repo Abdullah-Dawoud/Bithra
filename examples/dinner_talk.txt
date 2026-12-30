@@ -1,0 +1,12 @@
+﻿world evening kitchen
+video 2s
+def table: box 0,.73,0 1.2,.04,.7 .01 #8a5a34/wood cyl .5,0,.3 .5,.72,.3 .025 black cyl -.5,0,.3 -.5,.72,.3 .025 black cyl .5,0,-.3 .5,.72,-.3 .025 black cyl -.5,0,-.3 -.5,.72,-.3 .025 black
+def mug: hull open low -.04,0 0,.0 .04,0 color white/ceramic
+def chair: box 0,.45,0 .42,.04,.42 .01 #6b4327/wood box 0,.7,-.2 .42,.5,.03 .01 #6b4327/wood cyl .18,0,.18 .18,.44,.18 .018 black cyl -.18,0,.18 -.18,.44,.18 .018 black cyl .18,0,-.18 .18,.44,-.18 .018 black cyl -.18,0,-.18 -.18,.44,-.18 .018 black
+t: table at=0,0
+c1: chair at=-.95,0 face=t
+c2: chair at=.95,0 face=t
+w: woman on=c1 sit top=sweater:green hair=long face=m
+m: man on=c2 sit top=shirt:blue face=w
+@0-2 w talk "good evening"
+cam full side=10
